@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — GSL Nex Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#060912; --navy:#0B1330; --navy-2:#101B44;
+    --blue:#2E6BFF; --blue-2:#5B8CFF; --cyan:#33D2FF;
+    --paper:#F3F6FC; --paper-dim:#DCE4F2; --slate:#8B98BC; --line: rgba(255,255,255,0.10);
+    --red:#FF6B6B; --green:#3ED598; --amber:#F5B942;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--ink);color:var(--paper);font-family:'Inter',sans-serif;}
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;color:#fff;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea,select{font-family:inherit;}
+
+  /* ---- login ---- */
+  .auth-shell{max-width:400px;margin:110px auto;padding:0 24px;}
+  .auth-card{border:1px solid var(--line);border-radius:6px;padding:40px;background:var(--navy);}
+  .auth-card h2{font-size:1.4rem;margin-bottom:6px;}
+  .auth-card p.sub{color:var(--slate);font-size:0.88rem;margin-bottom:26px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:0.8rem;color:var(--slate);margin-bottom:6px;}
+  .field input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:12px 14px;color:#fff;font-size:0.9rem;}
+  .btn{padding:11px 18px;background:var(--blue);border:1px solid var(--blue);color:#fff;font-weight:600;border-radius:3px;font-size:0.88rem;}
+  .btn:hover{background:var(--blue-2);}
+  .btn.wide{width:100%;margin-top:6px;}
+  .btn.ghost{background:none;border:1px solid var(--line);color:var(--paper-dim);}
+  .btn.ghost:hover{border-color:var(--blue-2);color:var(--blue-2);}
+  .btn.danger{background:none;border:1px solid var(--red);color:var(--red);}
+  .btn.danger:hover{background:var(--red);color:#fff;}
+  .btn.small{padding:6px 12px;font-size:0.78rem;}
+  .msg{font-size:0.85rem;margin-top:12px;min-height:16px;}
+  .msg.err{color:var(--red);}
+  .msg.ok{color:var(--green);}
+
+  /* ---- shell ---- */
+  .shell{display:none;min-height:100vh;grid-template-columns:230px 1fr;}
+  .sidebar{border-right:1px solid var(--line);padding:26px 18px;background:var(--navy);}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:34px;padding:0 6px;}
+  .brand img{height:32px;}
+  .brand span{font-family:'Space Grotesk';font-weight:700;font-size:0.95rem;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;
+    font-size:0.87rem;color:var(--paper-dim);margin-bottom:2px;cursor:pointer;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.04);color:#fff;}
+  .nav-item.active{background:rgba(46,107,255,0.15);color:var(--blue-2);}
+  .sidebar-foot{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;}
+  .sidebar-foot p{font-size:0.8rem;color:var(--slate);margin-bottom:10px;word-break:break-all;}
+
+  .main{padding:34px 40px;overflow-y:auto;}
+  .main-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;}
+  .main-head h2{font-size:1.5rem;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:34px;}
+  .stat-card{border:1px solid var(--line);border-radius:5px;padding:18px 20px;background:var(--navy);}
+  .stat-card h3{font-size:1.6rem;color:var(--blue-2);}
+  .stat-card p{font-size:0.78rem;color:var(--slate);margin-top:4px;}
+
+  table{width:100%;border-collapse:collapse;font-size:0.86rem;}
+  th{text-align:left;color:var(--slate);font-weight:500;font-size:0.78rem;padding:10px 12px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:0.02em;}
+  td{padding:12px;border-bottom:1px solid var(--line);color:var(--paper-dim);vertical-align:top;}
+  td.strong{color:#fff;font-weight:500;}
+  tr:hover td{background:rgba(255,255,255,0.02);}
+  .row-actions{display:flex;gap:8px;}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.74rem;}
+  .pill.published, .pill.open, .pill.active, .pill.accepted{background:rgba(62,213,152,0.15);color:var(--green);}
+  .pill.draft, .pill.pending, .pill.new, .pill.submitted{background:rgba(245,185,66,0.15);color:var(--amber);}
+  .pill.rejected, .pill.closed{background:rgba(255,107,107,0.15);color:var(--red);}
+  .pill.completed{background:rgba(91,140,255,0.15);color:var(--blue-2);}
+
+  .panel{border:1px solid var(--line);border-radius:6px;background:var(--navy);overflow:hidden;margin-bottom:26px;}
+  .panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  .panel-head h3{font-size:1rem;}
+  .panel-body{padding:4px 0;overflow-x:auto;}
+  .empty-row td{color:var(--slate);text-align:center;padding:28px;}
+
+  /* form modal */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(6,9,18,0.82);z-index:300;align-items:center;justify-content:center;}
+  .modal{background:var(--navy);border:1px solid var(--line);border-radius:6px;padding:30px;max-width:460px;width:92%;max-height:85vh;overflow-y:auto;}
+  .modal h3{font-size:1.15rem;margin-bottom:18px;}
+  .modal .field input, .modal .field textarea, .modal .field select{
+    width:100%;background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:11px 13px;color:#fff;font-size:0.88rem;
+  }
+  .modal .field textarea{min-height:80px;resize:vertical;}
+  .modal-actions{display:flex;gap:10px;margin-top:8px;}
+
+  select{background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:6px 10px;color:#fff;font-size:0.82rem;}
+</style>
+</head>
+<body>
+
+<div class="auth-shell" id="authShell">
+  <div class="auth-card">
+    <h2>Admin login</h2>
+    <p class="sub">Manage courses, students, content and more.</p>
+    <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="admin@example.com"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••"></div>
+    <button class="btn wide" onclick="login()">Log in</button>
+    <p class="msg" id="loginMsg"></p>
+  </div>
+</div>
+
+<div class="shell" id="shell">
+  <div class="sidebar">
+    <div class="brand"><img src="gsl-logo.jpeg" alt="logo"><span>GSL Admin</span></div>
+    <div class="nav-item active" data-tab="overview">Dashboard</div>
+    <div class="nav-item" data-tab="courses">Courses</div>
+    <div class="nav-item" data-tab="internships">Internships</div>
+    <div class="nav-item" data-tab="enrollments">Enrollments</div>
+    <div class="nav-item" data-tab="certificates">Certificates</div>
+    <div class="nav-item" data-tab="projects">Projects</div>
+    <div class="nav-item" data-tab="careers">Careers</div>
+    <div class="nav-item" data-tab="applications">Applications</div>
+    <div class="nav-item" data-tab="blogs">Blog / Content</div>
+    <div class="nav-item" data-tab="enquiries">Enquiries</div>
+    <div class="nav-item" data-tab="feedback">Feedback</div>
+    <div class="nav-item" data-tab="users">Users</div>
+    <div class="nav-item" data-tab="activity">Activity Logs</div>
+    <div class="sidebar-foot">
+      <p id="adminEmail"></p>
+      <button class="btn ghost" style="width:100%;" onclick="logout()">Log out</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="main-head">
+      <h2 id="tabTitle">Dashboard</h2>
+      <button class="btn" id="addBtn" style="display:none;" onclick="openCreateModal()">+ Add new</button>
+    </div>
+    <div id="tabContent"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Add</h3>
+    <div id="modalFields"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveModal()">Save</button>
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+    </div>
+    <p class="msg" id="modalMsg"></p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const API = window.GSL_API_BASE + '/api';
+let currentTab = 'overview';
+let editingId = null;
+let currentUser = null;
+
+function authHeaders() {
+  const token = localStorage.getItem('gsl_admin_token');
+  return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+async function apiGet(path) {
+  const r = await fetch(API + path, { headers: { ...authHeaders() } });
+  return { ok: r.ok, status: r.status, data: await r.json() };
+}
+async function apiSend(method, path, body) {
+  const r = await fetch(API + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json();
+  if (r.ok && data.token) localStorage.setItem('gsl_admin_token', data.token);
+  return { ok: r.ok, data };
+}
+function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str ?? ''; return d.innerHTML; }
+function fmtDate(s) { return s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString() : ''; }
+
+async function login() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const msg = document.getElementById('loginMsg');
+  if (!email || !password) { msg.className = 'msg err'; msg.textContent = 'Enter email and password.'; return; }
+  const { ok, data } = await apiSend('POST', '/auth/login', { email, password });
+  if (!ok) { msg.className = 'msg err'; msg.textContent = data.error; return; }
+  if (data.user.role !== 'admin') { msg.className = 'msg err'; msg.textContent = 'This account is not an admin.'; return; }
+  enterShell(data.user);
+}
+
+async function logout() {
+  await apiSend('POST', '/auth/logout');
+  localStorage.removeItem('gsl_admin_token');
+  document.getElementById('shell').style.display = 'none';
+  document.getElementById('authShell').style.display = 'block';
+}
+
+function enterShell(user) {
+  currentUser = user;
+  document.getElementById('authShell').style.display = 'none';
+  document.getElementById('shell').style.display = 'grid';
+  document.getElementById('adminEmail').textContent = user.email;
+  loadTab('overview');
+}
+
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => loadTab(el.dataset.tab));
+});
+
+const TAB_CONFIG = {
+  courses: { title: 'Courses', endpoint: '/admin/courses', columns: ['title', 'category', 'fee', 'duration', 'status'],
+    fields: [ {k:'title',l:'Title',t:'text'}, {k:'category',l:'Category',t:'text'}, {k:'description',l:'Description',t:'textarea'}, {k:'fee',l:'Fee',t:'text'}, {k:'duration',l:'Duration',t:'text'}, {k:'status',l:'Status',t:'select',opts:['published','draft']} ] },
+  internships: { title: 'Internships', endpoint: '/admin/internships', columns: ['title', 'eligibility', 'duration', 'status'],
+    fields: [ {k:'title',l:'Title',t:'text'}, {k:'eligibility',l:'Eligibility',t:'text'}, {k:'duration',l:'Duration',t:'text'}, {k:'description',l:'Description',t:'textarea'}, {k:'status',l:'Status',t:'select',opts:['published','draft']} ] },
+  projects: { title: 'Projects', endpoint: '/admin/projects', columns: ['title', 'tag', 'description'],
+    fields: [ {k:'title',l:'Title',t:'text'}, {k:'tag',l:'Tag',t:'text'}, {k:'description',l:'Description',t:'textarea'} ] },
+  careers: { title: 'Careers', endpoint: '/admin/careers', columns: ['title', 'department', 'location', 'type', 'status'],
+    fields: [ {k:'title',l:'Job title',t:'text'}, {k:'department',l:'Department',t:'text'}, {k:'location',l:'Location',t:'text'}, {k:'type',l:'Type',t:'text'}, {k:'status',l:'Status',t:'select',opts:['open','closed']} ] },
+  blogs: { title: 'Blog / Content', endpoint: '/admin/blogs', columns: ['title', 'excerpt', 'status'],
+    fields: [ {k:'title',l:'Title',t:'text'}, {k:'excerpt',l:'Excerpt',t:'textarea'}, {k:'body',l:'Body',t:'textarea'}, {k:'status',l:'Status',t:'select',opts:['published','draft']} ] },
+};
+
+async function loadTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.getElementById('addBtn').style.display = TAB_CONFIG[tab] ? 'inline-block' : 'none';
+  const content = document.getElementById('tabContent');
+
+  if (tab === 'overview') {
+    document.getElementById('tabTitle').textContent = 'Dashboard';
+    const { data: stats } = await apiGet('/admin/stats');
+    const labels = { users: 'Users', courses: 'Courses', internships: 'Internships', projects: 'Projects', enrollments: 'Enrollments', certificates: 'Certificates', enquiries: 'Enquiries', feedback: 'Feedback', careers: 'Open roles', applications: 'Applications', blogs: 'Blog posts' };
+    content.innerHTML = `<div class="stat-grid">${Object.entries(labels).map(([k, l]) => `<div class="stat-card"><h3>${stats[k] ?? 0}</h3><p>${l}</p></div>`).join('')}</div>`;
+    return;
+  }
+
+  if (TAB_CONFIG[tab]) {
+    const cfg = TAB_CONFIG[tab];
+    document.getElementById('tabTitle').textContent = cfg.title;
+    const { data: rows } = await apiGet(cfg.endpoint);
+    content.innerHTML = renderPanel(cfg, rows);
+    return;
+  }
+
+  if (tab === 'users') {
+    document.getElementById('tabTitle').textContent = 'Users';
+    const { data: rows } = await apiGet('/admin/users');
+    content.innerHTML = `<div class="panel"><div class="panel-body"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map(u => `
+        <tr><td class="strong">${escapeHtml(u.name)}</td><td>${escapeHtml(u.email)}</td>
+        <td><select onchange="updateUserRole('${u.id}', this.value)">
+          ${['student','instructor','admin'].map(r => `<option value="${r}" ${r===u.role?'selected':''}>${r}</option>`).join('')}
+        </select></td>
+        <td>${fmtDate(u.created_at)}</td>
+        <td><button class="btn danger small" onclick="deleteUser('${u.id}')">Delete</button></td></tr>`).join('') : '<tr class="empty-row"><td colspan="5">No users yet.</td></tr>'}</tbody>
+    </table></div></div>`;
+    return;
+  }
+
+  if (tab === 'enrollments') {
+    document.getElementById('tabTitle').textContent = 'Enrollments';
+    const { data: rows } = await apiGet('/admin/enrollments');
+    content.innerHTML = `<div class="panel"><div class="panel-body"><table>
+      <thead><tr><th>Student</th><th>Course</th><th>Status</th><th>Progress</th></tr></thead>
+      <tbody>${rows.length ? rows.map(e => `
+        <tr><td class="strong">${escapeHtml(e.student_name)}<br><span style="color:var(--slate);font-size:0.78rem;">${escapeHtml(e.student_email)}</span></td>
+        <td>${escapeHtml(e.course_title)}</td>
+        <td><select onchange="updateEnrollment('${e.id}', {status:this.value})">
+          ${['active','completed'].map(s => `<option value="${s}" ${s===e.status?'selected':''}>${s}</option>`).join('')}
+        </select></td>
+        <td><input type="number" min="0" max="100" value="${e.progress}" style="width:60px;background:var(--ink);border:1px solid var(--line);color:#fff;border-radius:3px;padding:5px 8px;" onchange="updateEnrollment('${e.id}', {progress:Number(this.value)})"> %</td>
+        </tr>`).join('') : '<tr class="empty-row"><td colspan="4">No enrollments yet.</td></tr>'}</tbody>
+    </table></div></div>`;
+    return;
+  }
+
+  if (tab === 'certificates') {
+    document.getElementById('tabTitle').textContent = 'Certificates';
+    const [{ data: certs }, { data: enrollments }] = await Promise.all([apiGet('/admin/certificates'), apiGet('/admin/enrollments')]);
+    const issueOptions = enrollments.map(e => `<option value="${e.student_id}|${e.course_id}">${escapeHtml(e.student_name)} — ${escapeHtml(e.course_title)}</option>`).join('');
+    content.innerHTML = `
+      <div class="panel">
+        <div class="panel-head"><h3>Issue a certificate</h3></div>
+        <div style="padding:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <select id="certIssueSelect" style="min-width:280px;">${issueOptions || '<option>No enrollments yet</option>'}</select>
+          <button class="btn small" onclick="issueCertificate()">Issue certificate</button>
+          <span class="msg" id="issueMsg"></span>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-body"><table>
+        <thead><tr><th>Code</th><th>Student</th><th>Course</th><th>Issued</th><th></th></tr></thead>
+        <tbody>${certs.length ? certs.map(c => `
+          <tr><td class="strong" style="font-family:monospace;">${escapeHtml(c.cert_code)}</td><td>${escapeHtml(c.student_name)}</td><td>${escapeHtml(c.course_title)}</td><td>${fmtDate(c.issued_at)}</td>
+          <td><button class="btn danger small" onclick="deleteRow('/admin/certificates', '${c.id}')">Revoke</button></td></tr>`).join('') : '<tr class="empty-row"><td colspan="5">No certificates issued yet.</td></tr>'}</tbody>
+      </table></div></div>`;
+    return;
+  }
+
+  if (tab === 'applications') {
+    document.getElementById('tabTitle').textContent = 'Applications';
+    const { data: rows } = await apiGet('/admin/applications');
+    content.innerHTML = `<div class="panel"><div class="panel-body"><table>
+      <thead><tr><th>Applicant</th><th>Job</th><th>Note</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map(a => `
+        <tr><td class="strong">${escapeHtml(a.name)}<br><span style="color:var(--slate);font-size:0.78rem;">${escapeHtml(a.email)}</span></td>
+        <td>${escapeHtml(a.job_title || '—')}</td><td style="max-width:220px;">${escapeHtml(a.resume_note || '')}</td>
+        <td><select onchange="updateApplication('${a.id}', this.value)">
+          ${['submitted','reviewed','accepted','rejected'].map(s => `<option value="${s}" ${s===a.status?'selected':''}>${s}</option>`).join('')}
+        </select></td>
+        <td><button class="btn danger small" onclick="deleteRow('/admin/applications', '${a.id}')">Delete</button></td></tr>`).join('') : '<tr class="empty-row"><td colspan="5">No applications yet.</td></tr>'}</tbody>
+    </table></div></div>`;
+    return;
+  }
+
+  if (tab === 'enquiries') {
+    document.getElementById('tabTitle').textContent = 'Enquiries';
+    const { data: rows } = await apiGet('/admin/enquiries');
+    content.innerHTML = `<div class="panel"><div class="panel-body"><table>
+      <thead><tr><th>From</th><th>Subject</th><th>Message</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map(e => `
+        <tr><td class="strong">${escapeHtml(e.name)}<br><span style="color:var(--slate);font-size:0.78rem;">${escapeHtml(e.email)}</span></td>
+        <td>${escapeHtml(e.subject || '—')}</td><td style="max-width:260px;">${escapeHtml(e.message)}</td>
+        <td><select onchange="updateEnquiry('${e.id}', this.value)">
+          ${['new','responded','closed'].map(s => `<option value="${s}" ${s===e.status?'selected':''}>${s}</option>`).join('')}
+        </select></td>
+        <td><button class="btn danger small" onclick="deleteRow('/admin/enquiries', '${e.id}')">Delete</button></td></tr>`).join('') : '<tr class="empty-row"><td colspan="5">No enquiries yet.</td></tr>'}</tbody>
+    </table></div></div>`;
+    return;
+  }
+
+  if (tab === 'feedback') {
+    document.getElementById('tabTitle').textContent = 'Feedback';
+    const { data: rows } = await apiGet('/admin/feedback');
+    content.innerHTML = `<div class="panel"><div class="panel-body"><table>
+      <thead><tr><th>From</th><th>Message</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map(f => `
+        <tr><td class="strong">${escapeHtml(f.name)}</td><td style="max-width:340px;">${escapeHtml(f.message)}</td>
+        <td><span class="pill ${f.status}">${escapeHtml(f.status)}</span></td>
+        <td class="row-actions">
+          <button class="btn small" onclick="updateFeedback('${f.id}', 'accepted')">Accept</button>
+          <button class="btn danger small" onclick="updateFeedback('${f.id}', 'rejected')">Reject</button>
+        </td></tr>`).join('') : '<tr class="empty-row"><td colspan="4">No feedback submitted yet.</td></tr>'}</tbody>
+    </table></div></div>`;
+    return;
+  }
+
+  if (tab === 'activity') {
+    document.getElementById('tabTitle').textContent = 'Activity Logs';
+    const { data: rows } = await apiGet('/admin/activity');
+    content.innerHTML = `<div class="panel"><div class="panel-body"><table>
+      <thead><tr><th>Actor</th><th>Action</th><th>When</th></tr></thead>
+      <tbody>${rows.length ? rows.map(l => `<tr><td class="strong">${escapeHtml(l.actor || 'system')}</td><td>${escapeHtml(l.action)}</td><td>${fmtDate(l.created_at)}</td></tr>`).join('') : '<tr class="empty-row"><td colspan="3">No activity yet.</td></tr>'}</tbody>
+    </table></div></div>`;
+    return;
+  }
+}
+
+function renderPanel(cfg, rows) {
+  const cols = cfg.columns;
+  return `<div class="panel"><div class="panel-body"><table>
+    <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}<th></th></tr></thead>
+    <tbody>${rows.length ? rows.map(r => `
+      <tr>${cols.map((c, i) => `<td class="${i===0?'strong':''}">${c === 'status' ? `<span class="pill ${escapeHtml(r[c])}">${escapeHtml(r[c])}</span>` : escapeHtml(String(r[c] ?? ''))}</td>`).join('')}
+      <td class="row-actions">
+        <button class="btn ghost small" onclick='openEditModal(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Edit</button>
+        <button class="btn danger small" onclick="deleteRow('${cfg.endpoint}', '${r.id}')">Delete</button>
+      </td></tr>`).join('') : `<tr class="empty-row"><td colspan="${cols.length + 1}">Nothing here yet — add your first one.</td></tr>`}</tbody>
+  </table></div></div>`;
+}
+
+async function deleteRow(endpoint, id) {
+  if (!confirm('Delete this item?')) return;
+  await apiSend('DELETE', `${endpoint}/${id}`);
+  loadTab(currentTab);
+}
+
+async function updateUserRole(id, role) { await apiSend('PUT', `/admin/users/${id}`, { role }); loadTab('users'); }
+async function deleteUser(id) { if (!confirm('Delete this user?')) return; await apiSend('DELETE', `/admin/users/${id}`); loadTab('users'); }
+async function updateEnrollment(id, patch) { await apiSend('PUT', `/admin/enrollments/${id}`, patch); }
+async function updateApplication(id, status) { await apiSend('PUT', `/admin/applications/${id}`, { status }); loadTab('applications'); }
+async function updateEnquiry(id, status) { await apiSend('PUT', `/admin/enquiries/${id}`, { status }); loadTab('enquiries'); }
+async function updateFeedback(id, status) { await apiSend('PUT', `/admin/feedback/${id}`, { status }); loadTab('feedback'); }
+
+async function issueCertificate() {
+  const sel = document.getElementById('certIssueSelect');
+  const msg = document.getElementById('issueMsg');
+  if (!sel.value || !sel.value.includes('|')) { msg.className = 'msg err'; msg.textContent = 'No enrollment selected.'; return; }
+  const [student_id, course_id] = sel.value.split('|');
+  const { ok, data } = await apiSend('POST', '/admin/certificates', { student_id, course_id });
+  if (!ok) { msg.className = 'msg err'; msg.textContent = data.error; return; }
+  msg.className = 'msg ok'; msg.textContent = `Issued: ${data.cert_code}`;
+  loadTab('certificates');
+}
+
+// ---- create/edit modal ----
+function openCreateModal() {
+  editingId = null;
+  const cfg = TAB_CONFIG[currentTab];
+  document.getElementById('modalTitle').textContent = `Add ${cfg.title.replace(/s$/, '')}`;
+  document.getElementById('modalFields').innerHTML = cfg.fields.map(f => renderField(f, '')).join('');
+  document.getElementById('modalMsg').textContent = '';
+  document.getElementById('modalBg').style.display = 'flex';
+}
+function openEditModal(row) {
+  editingId = row.id;
+  const cfg = TAB_CONFIG[currentTab];
+  document.getElementById('modalTitle').textContent = `Edit ${cfg.title.replace(/s$/, '')}`;
+  document.getElementById('modalFields').innerHTML = cfg.fields.map(f => renderField(f, row[f.k])).join('');
+  document.getElementById('modalMsg').textContent = '';
+  document.getElementById('modalBg').style.display = 'flex';
+}
+function renderField(f, val) {
+  const id = `field_${f.k}`;
+  if (f.t === 'textarea') return `<div class="field"><label>${f.l}</label><textarea id="${id}">${escapeHtml(val)}</textarea></div>`;
+  if (f.t === 'select') return `<div class="field"><label>${f.l}</label><select id="${id}">${f.opts.map(o => `<option value="${o}" ${o===val?'selected':''}>${o}</option>`).join('')}</select></div>`;
+  return `<div class="field"><label>${f.l}</label><input type="text" id="${id}" value="${escapeHtml(val)}"></div>`;
+}
+function closeModal() { document.getElementById('modalBg').style.display = 'none'; }
+async function saveModal() {
+  const cfg = TAB_CONFIG[currentTab];
+  const body = {};
+  cfg.fields.forEach(f => { body[f.k] = document.getElementById(`field_${f.k}`).value; });
+  const msg = document.getElementById('modalMsg');
+  const { ok, data } = editingId
+    ? await apiSend('PUT', `${cfg.endpoint}/${editingId}`, body)
+    : await apiSend('POST', cfg.endpoint, body);
+  if (!ok) { msg.className = 'msg err'; msg.textContent = data.error || 'Could not save.'; return; }
+  closeModal();
+  loadTab(currentTab);
+}
+
+async function checkSession() {
+  const { ok, data } = await apiGet('/auth/me');
+  if (ok && data.user.role === 'admin') enterShell(data.user);
+}
+checkSession();
+</script>
+</body>
+</html>

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSL Nex Tech — Learn. Build. Innovate.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#060912;
+    --navy:#0B1330;
+    --navy-2:#101B44;
+    --blue:#2E6BFF;
+    --blue-2:#5B8CFF;
+    --cyan:#33D2FF;
+    --paper:#F3F6FC;
+    --paper-dim:#DCE4F2;
+    --slate:#8B98BC;
+    --line: rgba(255,255,255,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:'Space Grotesk',sans-serif;
+    color:#fff;
+    line-height:1.12;
+    letter-spacing:-0.01em;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  section{position:relative;}
+
+  /* circuit backdrop */
+  .circuit-bg{
+    position:absolute;inset:0;pointer-events:none;opacity:0.5;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+            mask-image:linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(6,9,18,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    height:76px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand img{height:44px;width:auto;}
+  .brand-text{font-family:'Space Grotesk';font-weight:700;font-size:1.05rem;color:#fff;letter-spacing:0.01em;}
+  .brand-text span{color:var(--blue-2);}
+  .nav-links{display:flex;gap:34px;font-size:0.92rem;color:var(--paper-dim);}
+  .nav-links a{position:relative;padding:6px 0;transition:color .2s;}
+  .nav-links a:hover{color:#fff;}
+  .nav-links a::after{
+    content:"";position:absolute;left:0;bottom:0;width:0;height:1.5px;
+    background:var(--blue-2);transition:width .25s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    padding:10px 20px;border-radius:3px;
+    background:var(--blue);color:#fff;font-weight:600;font-size:0.9rem;
+    border:1px solid var(--blue);transition:background .2s, transform .2s;
+  }
+  .nav-cta:hover{background:var(--blue-2);}
+  .burger{display:none;background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:110px 0 100px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid;grid-template-columns:1.15fr 0.85fr;gap:60px;align-items:center;
+    position:relative;z-index:2;
+  }
+  .eyebrow-row{display:flex;align-items:center;gap:14px;margin-bottom:26px;color:var(--slate);font-size:0.88rem;}
+  .eyebrow-row .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
+  .hero h1{font-size:3.35rem;font-weight:700;max-width:640px;}
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(100deg,var(--blue-2),var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lede{
+    margin-top:22px;font-size:1.08rem;color:var(--paper-dim);max-width:520px;
+  }
+  .hero-actions{display:flex;gap:16px;margin-top:38px;}
+  .btn-primary{
+    padding:14px 26px;background:var(--blue);color:#fff;border-radius:3px;font-weight:600;font-size:0.94rem;
+    border:1px solid var(--blue);transition:.2s;
+  }
+  .btn-primary:hover{background:var(--blue-2);}
+  .btn-ghost{
+    padding:14px 26px;border:1px solid var(--line);color:#fff;border-radius:3px;font-weight:600;font-size:0.94rem;
+    transition:.2s;
+  }
+  .btn-ghost:hover{border-color:var(--blue-2);color:var(--blue-2);}
+  .hero-stats{display:flex;gap:40px;margin-top:56px;}
+  .hero-stats div h3{font-size:1.8rem;color:var(--blue-2);}
+  .hero-stats div p{font-size:0.82rem;color:var(--slate);margin-top:2px;}
+
+  .hero-art{
+    position:relative;aspect-ratio:1/1;border-radius:6px;
+    background:radial-gradient(circle at 30% 25%, rgba(46,107,255,0.18), transparent 60%), var(--navy);
+    border:1px solid var(--line);
+  }
+  .hero-art svg{position:absolute;inset:0;width:100%;height:100%;}
+
+  /* ---------- SECTION HEADERS ---------- */
+  .sec-head{max-width:600px;margin-bottom:56px;}
+  .sec-head .kicker{color:var(--blue-2);font-size:0.85rem;font-weight:600;margin-bottom:12px;}
+  .sec-head h2{font-size:2.1rem;font-weight:700;}
+  .sec-head p{margin-top:14px;color:var(--slate);font-size:1rem;}
+
+  /* ---------- ABOUT ---------- */
+  .about{padding:110px 0;border-bottom:1px solid var(--line);}
+  .about .wrap{display:grid;grid-template-columns:0.9fr 1.1fr;gap:70px;}
+  .about-copy p{color:var(--paper-dim);margin-bottom:18px;font-size:1.02rem;}
+  .about-pillars{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);}
+  .pillar{background:var(--ink);padding:26px 24px;}
+  .pillar h4{font-size:1rem;margin-bottom:8px;color:var(--blue-2);}
+  .pillar p{font-size:0.88rem;color:var(--slate);}
+
+  /* ---------- EDTECH ---------- */
+  .edtech{padding:110px 0;border-bottom:1px solid var(--line);background:linear-gradient(180deg, transparent, rgba(46,107,255,0.03));}
+  .track-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .track{background:var(--ink);padding:32px 26px;transition:background .2s;}
+  .track:hover{background:var(--navy);}
+  .track .num{font-family:'Space Grotesk';color:var(--slate);font-size:0.82rem;margin-bottom:18px;display:block;}
+  .track h4{font-size:1.05rem;margin-bottom:10px;}
+  .track p{font-size:0.87rem;color:var(--slate);margin-bottom:16px;}
+  .track a{font-size:0.85rem;color:var(--blue-2);font-weight:600;}
+
+  /* ---------- SOFTWARE / SERVICES ---------- */
+  .software{padding:110px 0;border-bottom:1px solid var(--line);}
+  .software .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
+  .svc-list{border-top:1px solid var(--line);}
+  .svc-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 0;border-bottom:1px solid var(--line);
+  }
+  .svc-row h4{font-size:1.02rem;font-weight:600;color:#fff;}
+  .svc-row span{font-size:0.82rem;color:var(--slate);}
+  .feedback-box{
+    border:1px solid var(--line);padding:32px;border-radius:4px;background:var(--navy);
+  }
+  .feedback-box h3{font-size:1.15rem;margin-bottom:10px;}
+  .feedback-box p{color:var(--slate);font-size:0.9rem;margin-bottom:22px;}
+  .feedback-box textarea{
+    width:100%;background:var(--ink);border:1px solid var(--line);border-radius:3px;
+    color:#fff;padding:12px;font-family:inherit;font-size:0.9rem;min-height:90px;resize:vertical;
+  }
+  .feedback-box button{margin-top:14px;}
+
+  /* ---------- PROJECTS ---------- */
+  .projects{padding:110px 0;border-bottom:1px solid var(--line);}
+  .proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .proj-card{
+    border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--navy);
+  }
+  .proj-thumb{
+    height:150px;background:linear-gradient(135deg, var(--navy-2), var(--ink));
+    position:relative;display:flex;align-items:center;justify-content:center;
+  }
+  .proj-thumb::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle, var(--blue) 1px, transparent 1px);
+    background-size:14px 14px;opacity:0.18;
+  }
+  .proj-thumb span{font-family:'Space Grotesk';color:var(--slate);font-size:0.8rem;letter-spacing:0.04em;z-index:1;}
+  .proj-body{padding:22px;}
+  .proj-body .tag{font-size:0.75rem;color:var(--cyan);margin-bottom:8px;display:block;}
+  .proj-body h4{font-size:1.02rem;margin-bottom:8px;}
+  .proj-body p{font-size:0.86rem;color:var(--slate);}
+
+  /* ---------- CAREERS ---------- */
+  .careers{padding:110px 0;border-bottom:1px solid var(--line);}
+  .careers .wrap{display:grid;grid-template-columns:0.8fr 1.2fr;gap:60px;}
+  .job-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:20px 0;border-bottom:1px solid var(--line);
+  }
+  .job-row:first-child{border-top:1px solid var(--line);}
+  .job-row h4{font-size:1rem;font-weight:600;}
+  .job-row .meta{font-size:0.8rem;color:var(--slate);margin-top:4px;}
+  .job-row a{font-size:0.85rem;color:var(--blue-2);font-weight:600;white-space:nowrap;}
+
+  /* ---------- BLOG ---------- */
+  .blog{padding:110px 0;border-bottom:1px solid var(--line);}
+  .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;}
+  .blog-card .date{font-size:0.78rem;color:var(--slate);margin-bottom:10px;}
+  .blog-card h4{font-size:1.06rem;margin-bottom:10px;}
+  .blog-card p{font-size:0.88rem;color:var(--slate);}
+  .blog-card{border-top:1px solid var(--line);padding-top:22px;}
+
+  /* ---------- CERT VERIFY ---------- */
+  .verify{padding:100px 0;border-bottom:1px solid var(--line);}
+  .verify-box{
+    border:1px solid var(--line);border-radius:4px;padding:48px;
+    background:linear-gradient(135deg, var(--navy), var(--ink));
+    display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;
+  }
+  .verify-box h3{font-size:1.3rem;margin-bottom:10px;}
+  .verify-box p{color:var(--slate);font-size:0.92rem;max-width:440px;}
+  .verify-form{display:flex;gap:10px;}
+  .verify-form input{
+    background:var(--ink);border:1px solid var(--line);border-radius:3px;
+    padding:13px 16px;color:#fff;font-size:0.9rem;width:220px;
+  }
+  .verify-result{margin-top:14px;font-size:0.85rem;color:var(--cyan);min-height:18px;}
+
+  /* ---------- CONTACT ---------- */
+  .contact{padding:110px 0;}
+  .contact .wrap{display:grid;grid-template-columns:0.9fr 1.1fr;gap:60px;}
+  .contact-info h4{font-size:0.85rem;color:var(--slate);margin-top:26px;margin-bottom:6px;}
+  .contact-info p{color:#fff;font-size:1rem;}
+  .contact-info h4:first-child{margin-top:0;}
+  form.contact-form{display:grid;gap:16px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .contact-form input, .contact-form textarea{
+    width:100%;background:var(--navy);border:1px solid var(--line);border-radius:3px;
+    padding:13px 16px;color:#fff;font-family:inherit;font-size:0.92rem;
+  }
+  .contact-form textarea{min-height:120px;resize:vertical;}
+  .contact-form button{justify-self:start;}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line);padding:56px 0 32px;}
+  .foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px;}
+  .foot-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .foot-brand img{height:34px;}
+  .foot-brand span{font-family:'Space Grotesk';font-weight:700;color:#fff;}
+  .foot-col h5{font-size:0.82rem;color:var(--slate);margin-bottom:16px;letter-spacing:0.02em;}
+  .foot-col a{display:block;font-size:0.88rem;color:var(--paper-dim);margin-bottom:10px;}
+  .foot-col a:hover{color:var(--blue-2);}
+  .foot-bottom{
+    border-top:1px solid var(--line);padding-top:24px;
+    display:flex;justify-content:space-between;color:var(--slate);font-size:0.8rem;
+  }
+
+  @media (max-width:900px){
+    .nav-links, .hero-stats{display:none;}
+    .burger{display:block;}
+    .hero .wrap, .about .wrap, .software .wrap, .careers .wrap, .contact .wrap{grid-template-columns:1fr;}
+    .hero h1{font-size:2.3rem;}
+    .track-grid{grid-template-columns:1fr 1fr;}
+    .proj-grid, .blog-grid{grid-template-columns:1fr;}
+    .verify-box{grid-template-columns:1fr;}
+    .foot-top{grid-template-columns:1fr 1fr;}
+    .form-row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <a href="#top" class="brand">
+      <img src="gsl-logo.jpeg" alt="GSL Nex Tech logo">
+      <span class="brand-text">GSL <span>Nex Tech</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#edtech">EdTech</a>
+      <a href="#software">Software</a>
+      <a href="#projects">Projects</a>
+      <a href="#careers">Careers</a>
+      <a href="#blog">Insights</a>
+      <a href="#verify">Verify Certificate</a>
+      <a href="/portal.html">Student Portal</a>
+    </div>
+    <a href="/admin.html" class="nav-cta">Admin Login</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <div class="circuit-bg"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow-row"><span class="dot"></span>Ed-tech & software studio, built for the next generation of builders</div>
+      <h1>We teach people to <em>build</em>, then we build alongside them.</h1>
+      <p class="lede">GSL Nex Tech runs hands-on courses, internships and college training programs — and applies the same engineers to real client software. Learn. Build. Innovate.</p>
+      <div class="hero-actions">
+        <a href="#edtech" class="btn-primary">Browse courses</a>
+        <a href="/portal.html" class="btn-ghost">Student login</a>
+      </div>
+      <div class="hero-stats">
+        <div><h3>40+</h3><p>Courses & workshops</p></div>
+        <div><h3>1,200+</h3><p>Learners trained</p></div>
+        <div><h3>60+</h3><p>Client & student projects shipped</p></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <svg viewBox="0 0 400 400" fill="none">
+        <circle cx="200" cy="200" r="120" stroke="#2E6BFF" stroke-opacity="0.35"/>
+        <circle cx="200" cy="200" r="80" stroke="#33D2FF" stroke-opacity="0.3"/>
+        <path d="M60 250 L150 250 L180 190 L230 290 L260 220 L340 220" stroke="#5B8CFF" stroke-width="1.5" stroke-opacity="0.6"/>
+        <circle cx="60" cy="250" r="4" fill="#33D2FF"/>
+        <circle cx="180" cy="190" r="4" fill="#5B8CFF"/>
+        <circle cx="230" cy="290" r="4" fill="#33D2FF"/>
+        <circle cx="340" cy="220" r="4" fill="#5B8CFF"/>
+        <path d="M120 120 L160 120 L160 150" stroke="#2E6BFF" stroke-width="1.5" stroke-opacity="0.5"/>
+        <circle cx="120" cy="120" r="3" fill="#2E6BFF"/>
+        <path d="M300 130 L280 150 L280 180 L310 200" stroke="#33D2FF" stroke-width="1.5" stroke-opacity="0.5"/>
+        <circle cx="310" cy="200" r="3" fill="#33D2FF"/>
+        <text x="200" y="206" text-anchor="middle" font-family="Space Grotesk" font-size="46" font-weight="700" fill="#ffffff">GSL</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div>
+      <div class="sec-head">
+        <p class="kicker">About us</p>
+        <h2>An academy and an engineering studio, under one roof.</h2>
+      </div>
+      <div class="about-copy">
+        <p>GSL Nex Tech started as a training ground for developers who wanted more than lecture slides. Every course is taught by people who ship production software — so the curriculum stays close to what teams actually need.</p>
+        <p>Learners graduate into real work: internal client projects, internship placements and a portfolio built on our own Software wing, not toy assignments.</p>
+      </div>
+    </div>
+    <div class="about-pillars">
+      <div class="pillar"><h4>Learn</h4><p>Structured courses and college training programs led by working engineers.</p></div>
+      <div class="pillar"><h4>Build</h4><p>Internships and live projects that turn coursework into a shipped portfolio.</p></div>
+      <div class="pillar"><h4>Innovate</h4><p>A software services wing that takes on client work and feeds fresh problems back into the classroom.</p></div>
+      <div class="pillar"><h4>Certify</h4><p>Verifiable certifications employers can check in seconds, not weeks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="edtech" id="edtech">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">EdTech</p>
+      <h2>Four ways to learn, depending on where you're starting from.</h2>
+      <p>Pick a self-paced course, an internship, a campus training program, or a short workshop — every path ends with a certification you can verify.</p>
+    </div>
+    <div class="track-grid" id="courseGrid">
+      <div class="track"><p style="color:var(--slate);">Loading courses…</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="software" id="software">
+  <div class="wrap">
+    <div>
+      <div class="sec-head">
+        <p class="kicker">Software</p>
+        <h2>The engineering wing behind the classroom.</h2>
+        <p>We build and maintain software for clients, staffed in part by top graduates of our own programs.</p>
+      </div>
+      <div class="svc-list">
+        <div class="svc-row"><h4>Web Development</h4><span>Sites & platforms</span></div>
+        <div class="svc-row"><h4>App Development</h4><span>iOS & Android</span></div>
+        <div class="svc-row"><h4>Custom Software</h4><span>Bespoke systems</span></div>
+        <div class="svc-row"><h4>AI & ML Solutions</h4><span>Models & pipelines</span></div>
+        <div class="svc-row"><h4>Automation</h4><span>Workflows & scripts</span></div>
+        <div class="svc-row"><h4>SaaS Solutions</h4><span>Multi-tenant products</span></div>
+      </div>
+    </div>
+    <div class="feedback-box">
+      <h3>Client & student feedback</h3>
+      <p>Working with us on a project or course? Tell us what's working and what isn't — every note is reviewed before it's published.</p>
+      <textarea id="feedbackMsg" placeholder="Share your feedback..."></textarea>
+      <br>
+      <button class="btn-primary" type="button" onclick="submitFeedback()">Submit feedback</button>
+      <p id="feedbackStatus" style="margin-top:10px;font-size:0.85rem;color:var(--cyan);"></p>
+    </div>
+  </div>
+</section>
+
+<section class="projects" id="projects">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Projects</p>
+      <h2>A sample of what's come out of the studio and the classroom.</h2>
+    </div>
+    <div class="proj-grid" id="projectGrid">
+      <div class="proj-card"><div class="proj-body"><p style="color:var(--slate);">Loading projects…</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="careers" id="careers">
+  <div class="wrap">
+    <div>
+      <div class="sec-head" style="margin-bottom:0;">
+        <p class="kicker">Careers</p>
+        <h2>Work with us.</h2>
+        <p>We hire instructors, engineers and program coordinators — often straight out of our own courses.</p>
+      </div>
+    </div>
+    <div id="careersList">
+      <div class="job-row"><p style="color:var(--slate);">Loading open roles…</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="applyModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(6,9,18,0.8);align-items:center;justify-content:center;">
+  <div style="background:var(--navy);border:1px solid var(--line);border-radius:6px;padding:36px;max-width:420px;width:90%;">
+    <h3 style="margin-bottom:16px;">Apply for <span id="applyJobTitle"></span></h3>
+    <div style="display:grid;gap:12px;">
+      <input id="applyName" placeholder="Full name" style="background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:12px;color:#fff;">
+      <input id="applyEmail" placeholder="Email" style="background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:12px;color:#fff;">
+      <textarea id="applyNote" placeholder="Anything you'd like us to know" style="background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:12px;color:#fff;min-height:80px;"></textarea>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-primary" onclick="submitApplication()" type="button">Submit application</button>
+        <button class="btn-ghost" onclick="closeApplyModal()" type="button">Cancel</button>
+      </div>
+      <p id="applyStatus" style="font-size:0.85rem;color:var(--cyan);"></p>
+    </div>
+  </div>
+</div>
+
+<section class="blog" id="blog">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Insights</p>
+      <h2>Notes from the classroom and the codebase.</h2>
+    </div>
+    <div class="blog-grid" id="blogGrid">
+      <div class="blog-card"><p style="color:var(--slate);">Loading posts…</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="verify" id="verify">
+  <div class="wrap">
+    <div class="verify-box">
+      <div>
+        <h3>Certificate verification</h3>
+        <p>Enter a certificate ID to confirm it was issued by GSL Nex Tech, and see the course and date it covers.</p>
+      </div>
+      <div>
+        <div class="verify-form">
+          <input type="text" id="certInput" placeholder="e.g. GSL-2026-A1B2C3">
+          <button class="btn-primary" type="button" onclick="verifyCertificate()">Verify</button>
+        </div>
+        <p class="verify-result" id="certResult"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="contact-info">
+      <div class="sec-head" style="margin-bottom:34px;">
+        <p class="kicker">Contact</p>
+        <h2>Let's talk.</h2>
+        <p>Questions about a course, an internship, or hiring us for software work — reach out directly.</p>
+      </div>
+      <h4>Email</h4>
+      <p>hello@gslnextech.com</p>
+      <h4>Phone</h4>
+      <p>+91 00000 00000</p>
+      <h4>Studio</h4>
+      <p>Vijayawada, Andhra Pradesh, India</p>
+    </div>
+    <form class="contact-form" id="contactForm" onsubmit="submitEnquiry(event)">
+      <div class="form-row">
+        <input type="text" id="cName" placeholder="Full name" required>
+        <input type="email" id="cEmail" placeholder="Email address" required>
+      </div>
+      <input type="text" id="cSubject" placeholder="Subject">
+      <textarea id="cMessage" placeholder="Message" required></textarea>
+      <button class="btn-primary" type="submit">Send message</button>
+      <p class="form-status" id="contactStatus" style="font-size:0.85rem;color:var(--cyan);"></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand"><img src="gsl-logo.jpeg" alt="GSL Nex Tech logo"><span>GSL Nex Tech</span></div>
+        <p style="color:var(--slate);font-size:0.88rem;max-width:280px;">An ed-tech academy and software studio. Learn, build and innovate — under one roof.</p>
+      </div>
+      <div class="foot-col">
+        <h5>EDTECH</h5>
+        <a href="#edtech">Courses</a>
+        <a href="#edtech">Internships</a>
+        <a href="#edtech">College Training</a>
+        <a href="#edtech">Workshops</a>
+      </div>
+      <div class="foot-col">
+        <h5>COMPANY</h5>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#careers">Careers</a>
+        <a href="#blog">Insights</a>
+      </div>
+      <div class="foot-col">
+        <h5>MORE</h5>
+        <a href="#software">Software</a>
+        <a href="#verify">Verify Certificate</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 GSL Nex Tech. All rights reserved.</span>
+      <span>Learn · Build · Innovate</span>
+    </div>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+const API = window.GSL_API_BASE + '/api';
+let currentJobId = null;
+
+async function apiGet(path) {
+  const r = await fetch(API + path);
+  return r.json();
+}
+async function apiPost(path, body) {
+  const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return { ok: r.ok, data: await r.json() };
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
+async function loadCourses() {
+  const courses = await apiGet('/courses');
+  const grid = document.getElementById('courseGrid');
+  if (!Array.isArray(courses) || courses.length === 0) {
+    grid.innerHTML = '<div class="track"><p style="color:var(--slate);">No courses published yet.</p></div>';
+    return;
+  }
+  grid.innerHTML = courses.map((c, i) => `
+    <div class="track">
+      <span class="num">${String(i + 1).padStart(2, '0')}</span>
+      <h4>${escapeHtml(c.title)}</h4>
+      <p>${escapeHtml(c.description || '')}</p>
+      <a href="/portal.html">${c.fee ? escapeHtml(c.fee) + ' · ' : ''}${escapeHtml(c.duration || '')} →</a>
+    </div>`).join('');
+}
+
+async function loadProjects() {
+  const projects = await apiGet('/projects');
+  const grid = document.getElementById('projectGrid');
+  if (!Array.isArray(projects) || projects.length === 0) {
+    grid.innerHTML = '<div class="proj-card"><div class="proj-body"><p style="color:var(--slate);">No projects listed yet.</p></div></div>';
+    return;
+  }
+  grid.innerHTML = projects.map((p, i) => `
+    <div class="proj-card">
+      <div class="proj-thumb"><span>PROJECT ${String(i + 1).padStart(2, '0')}</span></div>
+      <div class="proj-body"><span class="tag">${escapeHtml(p.tag || '')}</span><h4>${escapeHtml(p.title)}</h4><p>${escapeHtml(p.description || '')}</p></div>
+    </div>`).join('');
+}
+
+async function loadCareers() {
+  const jobs = await apiGet('/careers');
+  const list = document.getElementById('careersList');
+  if (!Array.isArray(jobs) || jobs.length === 0) {
+    list.innerHTML = '<div class="job-row"><p style="color:var(--slate);">No open roles right now.</p></div>';
+    return;
+  }
+  list.innerHTML = jobs.map(j => `
+    <div class="job-row">
+      <div><h4>${escapeHtml(j.title)}</h4><p class="meta">${escapeHtml(j.department || '')} · ${escapeHtml(j.type || '')} · ${escapeHtml(j.location || '')}</p></div>
+      <a href="#" onclick="openApplyModal('${j.id}', '${escapeHtml(j.title).replace(/'/g, "\\'")}'); return false;">Apply →</a>
+    </div>`).join('');
+}
+
+async function loadBlogs() {
+  const posts = await apiGet('/blogs');
+  const grid = document.getElementById('blogGrid');
+  if (!Array.isArray(posts) || posts.length === 0) {
+    grid.innerHTML = '<div class="blog-card"><p style="color:var(--slate);">No posts published yet.</p></div>';
+    return;
+  }
+  grid.innerHTML = posts.map(p => `
+    <div class="blog-card">
+      <p class="date">${new Date(p.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>
+      <h4>${escapeHtml(p.title)}</h4>
+      <p>${escapeHtml(p.excerpt || '')}</p>
+    </div>`).join('');
+}
+
+function openApplyModal(jobId, title) {
+  currentJobId = jobId;
+  document.getElementById('applyJobTitle').textContent = title;
+  document.getElementById('applyStatus').textContent = '';
+  document.getElementById('applyModal').style.display = 'flex';
+}
+function closeApplyModal() {
+  document.getElementById('applyModal').style.display = 'none';
+}
+async function submitApplication() {
+  const name = document.getElementById('applyName').value.trim();
+  const email = document.getElementById('applyEmail').value.trim();
+  const resume_note = document.getElementById('applyNote').value.trim();
+  if (!name || !email) {
+    document.getElementById('applyStatus').textContent = 'Name and email are required.';
+    return;
+  }
+  const { ok, data } = await apiPost('/applications', { job_id: currentJobId, name, email, resume_note });
+  document.getElementById('applyStatus').textContent = ok ? data.message : (data.error || 'Something went wrong.');
+  if (ok) setTimeout(closeApplyModal, 1400);
+}
+
+async function submitFeedback() {
+  const message = document.getElementById('feedbackMsg').value.trim();
+  const statusEl = document.getElementById('feedbackStatus');
+  if (!message) { statusEl.textContent = 'Please write something first.'; return; }
+  const { ok, data } = await apiPost('/feedback', { message });
+  statusEl.textContent = ok ? data.message : (data.error || 'Something went wrong.');
+  if (ok) document.getElementById('feedbackMsg').value = '';
+}
+
+async function submitEnquiry(e) {
+  e.preventDefault();
+  const name = document.getElementById('cName').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const subject = document.getElementById('cSubject').value.trim();
+  const message = document.getElementById('cMessage').value.trim();
+  const statusEl = document.getElementById('contactStatus');
+  const { ok, data } = await apiPost('/enquiries', { name, email, subject, message });
+  statusEl.textContent = ok ? data.message : (data.error || 'Something went wrong.');
+  if (ok) document.getElementById('contactForm').reset();
+}
+
+async function verifyCertificate() {
+  const code = document.getElementById('certInput').value.trim();
+  const resultEl = document.getElementById('certResult');
+  if (!code) { resultEl.style.color = 'var(--cyan)'; resultEl.textContent = 'Enter a certificate ID first.'; return; }
+  const data = await apiGet('/certificates/verify?code=' + encodeURIComponent(code));
+  if (data.valid) {
+    resultEl.style.color = 'var(--cyan)';
+    resultEl.textContent = `Valid — ${data.certificate.student_name} completed "${data.certificate.course_title}" (issued ${new Date(data.certificate.issued_at).toLocaleDateString()}).`;
+  } else {
+    resultEl.style.color = '#FF6B6B';
+    resultEl.textContent = data.error || 'No certificate found with this code.';
+  }
+}
+
+loadCourses();
+loadProjects();
+loadCareers();
+loadBlogs();
+</script>
+</body>
+</html>

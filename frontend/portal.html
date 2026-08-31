@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal — GSL Nex Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#060912; --navy:#0B1330; --navy-2:#101B44;
+    --blue:#2E6BFF; --blue-2:#5B8CFF; --cyan:#33D2FF;
+    --paper:#F3F6FC; --paper-dim:#DCE4F2; --slate:#8B98BC; --line: rgba(255,255,255,0.10);
+    --red:#FF6B6B; --green:#3ED598;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--ink);color:var(--paper);font-family:'Inter',sans-serif;min-height:100vh;}
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;color:#fff;}
+  a{color:inherit;}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 32px;}
+  header{border-bottom:1px solid var(--line);padding:20px 0;}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand img{height:38px;}
+  .brand span{font-family:'Space Grotesk';font-weight:700;}
+  .brand span em{font-style:normal;color:var(--blue-2);}
+  .top-actions a{font-size:0.88rem;color:var(--slate);margin-left:22px;}
+  .top-actions a:hover{color:#fff;}
+
+  .auth-shell{max-width:420px;margin:80px auto;padding:0 24px;}
+  .auth-card{border:1px solid var(--line);border-radius:6px;padding:40px;background:var(--navy);}
+  .auth-card h2{font-size:1.5rem;margin-bottom:8px;}
+  .auth-card p.sub{color:var(--slate);font-size:0.9rem;margin-bottom:28px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:0.82rem;color:var(--slate);margin-bottom:6px;}
+  .field input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:12px 14px;color:#fff;font-size:0.92rem;}
+  .field input:focus{outline:none;border-color:var(--blue-2);}
+  .btn{width:100%;padding:13px;background:var(--blue);border:1px solid var(--blue);color:#fff;font-weight:600;border-radius:3px;font-size:0.94rem;cursor:pointer;margin-top:6px;}
+  .btn:hover{background:var(--blue-2);}
+  .switch-line{margin-top:20px;font-size:0.87rem;color:var(--slate);text-align:center;}
+  .switch-line a{color:var(--blue-2);font-weight:600;cursor:pointer;}
+  .msg{font-size:0.85rem;margin-top:14px;min-height:18px;}
+  .msg.err{color:var(--red);}
+  .msg.ok{color:var(--green);}
+
+  .dash{padding:56px 0 90px;display:none;}
+  .dash-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px;}
+  .dash-head h2{font-size:1.9rem;}
+  .dash-head p{color:var(--slate);margin-top:6px;font-size:0.92rem;}
+  .logout-btn{padding:10px 18px;border:1px solid var(--line);border-radius:3px;font-size:0.85rem;color:var(--paper-dim);cursor:pointer;background:none;}
+  .logout-btn:hover{border-color:var(--red);color:var(--red);}
+
+  .section-title{font-size:1.1rem;margin:44px 0 18px;}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
+  .card{border:1px solid var(--line);border-radius:5px;padding:22px;background:var(--navy);}
+  .card h4{font-size:1rem;margin-bottom:6px;}
+  .card .meta{font-size:0.82rem;color:var(--slate);margin-bottom:14px;}
+  .progress-bar{height:6px;background:var(--ink);border-radius:3px;overflow:hidden;margin-bottom:10px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));}
+  .badge{display:inline-block;font-size:0.72rem;padding:3px 9px;border-radius:20px;background:rgba(46,107,255,0.15);color:var(--blue-2);}
+  .badge.done{background:rgba(62,213,152,0.15);color:var(--green);}
+  .empty{color:var(--slate);font-size:0.9rem;padding:24px 0;}
+
+  .enroll-row{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:5px;padding:18px 22px;margin-bottom:12px;background:var(--navy);}
+  .enroll-row h4{font-size:0.95rem;}
+  .enroll-row .meta{font-size:0.82rem;color:var(--slate);margin-top:4px;}
+  .enroll-btn{padding:9px 18px;background:var(--blue);border:1px solid var(--blue);border-radius:3px;color:#fff;font-size:0.85rem;font-weight:600;cursor:pointer;}
+  .enroll-btn:hover{background:var(--blue-2);}
+  .enroll-btn:disabled{background:var(--ink);border-color:var(--line);color:var(--slate);cursor:default;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="/" class="brand"><img src="gsl-logo.jpeg" alt="logo"><span>GSL <em>Nex Tech</em></span></a>
+    <div class="top-actions">
+      <a href="/">Back to site</a>
+      <a href="/admin.html">Admin</a>
+    </div>
+  </div>
+</header>
+
+<div class="auth-shell" id="authShell">
+  <div class="auth-card">
+    <div id="loginForm">
+      <h2>Student login</h2>
+      <p class="sub">Sign in to track your courses and certificates.</p>
+      <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••"></div>
+      <button class="btn" onclick="login()">Log in</button>
+      <p class="msg" id="loginMsg"></p>
+      <p class="switch-line">New here? <a onclick="showRegister()">Create an account</a></p>
+    </div>
+    <div id="registerForm" style="display:none;">
+      <h2>Create your account</h2>
+      <p class="sub">Register to enroll in courses and access certificates.</p>
+      <div class="field"><label>Full name</label><input type="text" id="regName" placeholder="Jane Doe"></div>
+      <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="regPassword" placeholder="At least 8 characters"></div>
+      <button class="btn" onclick="register()">Create account</button>
+      <p class="msg" id="registerMsg"></p>
+      <p class="switch-line">Already registered? <a onclick="showLogin()">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="dash" id="dashboard">
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <h2 id="welcomeText">Welcome</h2>
+        <p id="welcomeSub"></p>
+      </div>
+      <button class="logout-btn" onclick="logout()">Log out</button>
+    </div>
+
+    <h3 class="section-title">My courses</h3>
+    <div class="card-grid" id="myCourses"><p class="empty">Loading…</p></div>
+
+    <h3 class="section-title">Certificates</h3>
+    <div class="card-grid" id="myCerts"><p class="empty">Loading…</p></div>
+
+    <h3 class="section-title">Available courses</h3>
+    <div id="availableCourses"><p class="empty">Loading…</p></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const API = window.GSL_API_BASE + '/api';
+
+function authHeaders() {
+  const token = localStorage.getItem('gsl_token');
+  return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+async function apiGet(path) {
+  const r = await fetch(API + path, { headers: { ...authHeaders() } });
+  return { ok: r.ok, data: await r.json() };
+}
+async function apiPost(path, body) {
+  const r = await fetch(API + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await r.json();
+  if (r.ok && data.token) localStorage.setItem('gsl_token', data.token);
+  return { ok: r.ok, data };
+}
+function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str ?? ''; return d.innerHTML; }
+
+function showLogin() { document.getElementById('loginForm').style.display = 'block'; document.getElementById('registerForm').style.display = 'none'; }
+function showRegister() { document.getElementById('loginForm').style.display = 'none'; document.getElementById('registerForm').style.display = 'block'; }
+
+async function login() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const msg = document.getElementById('loginMsg');
+  msg.className = 'msg';
+  if (!email || !password) { msg.className = 'msg err'; msg.textContent = 'Enter both email and password.'; return; }
+  const { ok, data } = await apiPost('/auth/login', { email, password });
+  if (!ok) { msg.className = 'msg err'; msg.textContent = data.error; return; }
+  msg.className = 'msg ok'; msg.textContent = 'Welcome back!';
+  if (data.user.role === 'admin') { window.location.href = '/admin.html'; return; }
+  showDashboard(data.user);
+}
+
+async function register() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const msg = document.getElementById('registerMsg');
+  if (!name || !email || !password) { msg.className = 'msg err'; msg.textContent = 'All fields are required.'; return; }
+  const { ok, data } = await apiPost('/auth/register', { name, email, password });
+  if (!ok) { msg.className = 'msg err'; msg.textContent = data.error; return; }
+  msg.className = 'msg ok'; msg.textContent = 'Account created!';
+  showDashboard(data.user);
+}
+
+async function logout() {
+  await apiPost('/auth/logout');
+  localStorage.removeItem('gsl_token');
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('authShell').style.display = 'block';
+  showLogin();
+}
+
+function showDashboard(user) {
+  document.getElementById('authShell').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('welcomeText').textContent = `Welcome, ${user.name.split(' ')[0]}`;
+  document.getElementById('welcomeSub').textContent = user.email;
+  loadDashboardData();
+}
+
+async function loadDashboardData() {
+  const { ok, data } = await apiGet('/student/dashboard');
+  if (!ok) return;
+
+  const myCourses = document.getElementById('myCourses');
+  if (data.enrollments.length === 0) {
+    myCourses.innerHTML = '<p class="empty">You haven\'t enrolled in any courses yet — see available courses below.</p>';
+  } else {
+    myCourses.innerHTML = data.enrollments.map(e => `
+      <div class="card">
+        <span class="badge ${e.status === 'completed' ? 'done' : ''}">${escapeHtml(e.status)}</span>
+        <h4 style="margin-top:10px;">${escapeHtml(e.title)}</h4>
+        <p class="meta">${escapeHtml(e.category || '')} · ${escapeHtml(e.duration || '')}</p>
+        <div class="progress-bar"><div class="progress-fill" style="width:${e.progress}%"></div></div>
+        <p class="meta">${e.progress}% complete</p>
+      </div>`).join('');
+  }
+
+  const myCerts = document.getElementById('myCerts');
+  if (data.certificates.length === 0) {
+    myCerts.innerHTML = '<p class="empty">No certificates issued yet. They\'ll appear here once an admin issues one for a completed course.</p>';
+  } else {
+    myCerts.innerHTML = data.certificates.map(c => `
+      <div class="card">
+        <h4>${escapeHtml(c.course_title)}</h4>
+        <p class="meta">Issued ${new Date(c.issued_at).toLocaleDateString()}</p>
+        <p class="meta" style="color:var(--cyan);font-family:monospace;">${escapeHtml(c.cert_code)}</p>
+      </div>`).join('');
+  }
+
+  const enrolledIds = new Set(data.enrollments.map(e => e.title));
+  const coursesRes = await fetch(API + '/courses');
+  const courses = await coursesRes.json();
+  const avail = document.getElementById('availableCourses');
+  if (!Array.isArray(courses) || courses.length === 0) {
+    avail.innerHTML = '<p class="empty">No courses published yet.</p>';
+    return;
+  }
+  avail.innerHTML = courses.map(c => {
+    const isEnrolled = enrolledIds.has(c.title);
+    return `
+    <div class="enroll-row">
+      <div>
+        <h4>${escapeHtml(c.title)}</h4>
+        <p class="meta">${escapeHtml(c.category || '')} · ${escapeHtml(c.duration || '')} · ${escapeHtml(c.fee || '')}</p>
+      </div>
+      <button class="enroll-btn" ${isEnrolled ? 'disabled' : ''} onclick="enroll('${c.id}', this)">${isEnrolled ? 'Enrolled' : 'Enroll'}</button>
+    </div>`;
+  }).join('');
+}
+
+async function enroll(courseId, btn) {
+  btn.disabled = true; btn.textContent = 'Enrolling…';
+  const { ok, data } = await apiPost('/student/enroll', { course_id: courseId });
+  if (!ok) { alert(data.error || 'Could not enroll'); btn.disabled = false; btn.textContent = 'Enroll'; return; }
+  loadDashboardData();
+}
+
+async function checkSession() {
+  const { ok, data } = await apiGet('/auth/me');
+  if (ok) {
+    if (data.user.role === 'admin') { window.location.href = '/admin.html'; return; }
+    showDashboard(data.user);
+  }
+}
+checkSession();
+</script>
+</body>
+</html>

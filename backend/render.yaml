@@ -1,0 +1,18 @@
+# Render "Blueprint" — optional, lets you spin this up via render.com/deploy
+# with one click if you push this repo to GitHub and connect it.
+services:
+  - type: web
+    name: gsl-nex-tech-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: NODE_VERSION
+        value: 20.11.0
